@@ -1,6 +1,8 @@
 local ActionPhase = {}
 ActionPhase.__index = ActionPhase
 
+local continueForTesting = true
+
 function ActionPhase.new(gameManager)
     local self = setmetatable({}, ActionPhase)
     self.gameManager = gameManager
@@ -9,15 +11,22 @@ end
 
 function ActionPhase:enter()
     print("Entering Action Phase")
-    local gameState = self.gameManager.state
-    local currentClub = gameState:getCurrentClub()
+    self.hasContinued = false
+end
 
+function ActionPhase:continueTurn()
+    if self.hasContinued then
+        error("Der Zug wurde in dieser Action-Phase bereits beendet.", 2)
+    end
+
+    self.hasContinued = true
+    self.gameManager:completeCurrentPhase()
 end
 
 function ActionPhase:update(dt)
-    -- Wait for player to choose an action
-    -- Sobald die Aktion abgeschlossen ist:
-    self.gameManager:completeCurrentPhase()
+    if continueForTesting and not self.hasContinued then
+        self:continueTurn()
+    end
 end
 
 function ActionPhase:finish()
