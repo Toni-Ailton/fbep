@@ -14,7 +14,7 @@ function GameState.new(clubs)
             pawnImagePath = "assets/sprites/players/dummy_club_" .. clubIndex .. ".png",
             money = 1000000,
             points = 0,
-            squarePosition = 0,
+            squarePosition = 1,
             dfbCup = true,
             euroCup = true,
             playersByStrength = {
