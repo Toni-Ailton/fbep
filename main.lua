@@ -8,7 +8,7 @@ local GameManager = require("src.game.gamemanager")
 
 local MenuScene = require("src.scenes.menu")
 
-local Board = require("src.game.board")
+local Board = require("src.game.board.board")
 
 local gameManager
 

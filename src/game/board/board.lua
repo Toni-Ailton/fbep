@@ -3,7 +3,7 @@ local Layout = require("src.config.layout")
 local Viewport = require("src.engine.viewport")
 local Assets = require("src.engine.assets")
 local Coroutines = require("src.engine.coroutines")
-local BoardData = require("src.game.boarddata")
+local BoardData = require("src.game.board.boarddata")
 
 local Board = {
     squares = BoardData.squares
