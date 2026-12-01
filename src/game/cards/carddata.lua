@@ -48,16 +48,25 @@ return {
                 id = "good_event_01",
                 optional = false,
                 event = {
-                    displayText = "Dummy Good Event",
-                    eventId = "event_003",
+                    displayText = "Dummy Good Event 1",
+                    eventId = "event_001",
                     resolution = "immediate",
-                    maxResolutions = 1
                 }
             },
             {
                 id = "good_event_02",
                 optional = true,
-                respondsToBadEvent = "yellow"
+                respondsToBadEvent = "yellow",
+                maxResolutions = 1
+            };
+            {
+                id = "good_event_03",
+                optional = false,
+                event = {
+                    displayText = "Dummy Good Event 3",
+                    eventId = "event_003",
+                    resolution = "immediate",
+                }
             }
         }
     },

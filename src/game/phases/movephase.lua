@@ -5,7 +5,7 @@ local BoardData = require("src.game.board.boarddata")
 local Dice = require("src.game.dice")
 
 local rollForTesting = true
-local resolveEventsForTesting = true
+local drawGoodEventForTesting = true
 
 function MovePhase.new(gameManager)
     local self = setmetatable({}, MovePhase)
@@ -18,7 +18,7 @@ function MovePhase:enter()
     print("Entering Move Phase")
     self.hasRolled = false
     self.hasMoved = false
-    self.eventsResolved = false
+    self.landingResolved = false
     self.phaseCompleted = false
     self.rollValue = nil
 end
@@ -54,10 +54,40 @@ function MovePhase:move()
     return currentClub.squarePosition
 end
 
-function MovePhase:resolveEvents()
-    if resolveEventsForTesting then
-        self.eventsResolved = true
+function MovePhase:resolveLanding()
+    local gameState = self.gameManager.state
+    local currentClubIndex = gameState:getCurrentClub()
+    local currentClub = gameState.clubs[currentClubIndex]
+    if not currentClub then
+        error("Es ist kein aktueller Club gesetzt.", 2)
     end
+
+    local square = BoardData.squares[currentClub.squarePosition]
+    if drawGoodEventForTesting or square.type == "blueball" then
+        local deckManager = self.gameManager.deckManager
+        local card = deckManager:drawCard("goodEvent")
+
+        if card.resolution == "immediate" then
+            card:triggerEvent(self.gameManager)
+            deckManager:returnCardToDeck(card.id)
+        else
+            if type(card.maxResolutions) ~= "number"
+                or card.maxResolutions < 1
+                or card.maxResolutions % 1 ~= 0 then
+                error(
+                    "Trigger-Karte '" .. card.id .. "' benötigt ein positives ganzzahliges maxResolutions.",
+                    2
+                )
+            end
+
+            table.insert(currentClub.cardHand, {
+                cardId = card.id,
+                remainingResolutions = card.maxResolutions
+            })
+        end
+    end
+
+    self.landingResolved = true
 end
 
 function MovePhase:update(dt)
@@ -66,11 +96,11 @@ function MovePhase:update(dt)
         self:move()
     end
 
-    if self.hasMoved and not self.eventsResolved then
-        self:resolveEvents()
+    if self.hasMoved and not self.landingResolved then
+        self:resolveLanding()
     end
 
-    if self.eventsResolved and not self.phaseCompleted then
+    if self.landingResolved and not self.phaseCompleted then
         self.phaseCompleted = true
         self.gameManager:completeCurrentPhase()
     end
