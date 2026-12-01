@@ -4,21 +4,21 @@ local Viewport = require("src.engine.viewport")
 local Assets = require("src.engine.assets")
 local Coroutines = require("src.engine.coroutines")
 local SceneManager = require("src.engine.scenemanager")
-local GameManager = require("src.game.gamemanager")
 
 local MenuScene = require("src.scenes.menu")
+local GameScene = require("src.scenes.game")
 
 local Board = require("src.game.board.board")
 
-local gameManager
-
 local function startGame(gameSetup)
-    gameManager = GameManager.new(gameSetup)
+    GameScene:start(gameSetup)
+    SceneManager:switch("game")
 end
 
 MenuScene.onStartGame = startGame
 
 SceneManager:addScene("menu", MenuScene)
+SceneManager:addScene("game", GameScene)
 SceneManager:switch("menu", true)
 
 function love.load()
@@ -33,9 +33,6 @@ end
 
 function love.update(dt)
     SceneManager:update(dt)
-    if gameManager then
-        gameManager:update(dt)
-    end
 end
 
 function love.draw()
