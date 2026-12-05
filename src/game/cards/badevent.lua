@@ -19,9 +19,9 @@ function BadEvent:getEventOption(eventOption)
     return option
 end
 
-function BadEvent:triggerEvent(eventOption)
+function BadEvent:triggerEvent(gameManager, eventOption)
     local option = self:getEventOption(eventOption)
-    triggerEvent(option.eventId)
+    gameManager:resolveEvent(option.eventId)
 end
 
 return BadEvent
