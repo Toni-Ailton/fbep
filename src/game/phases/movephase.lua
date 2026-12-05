@@ -111,7 +111,9 @@ function MovePhase:resolveLanding()
     local square = BoardData.squares[currentClub.squarePosition]
     local deckId
     local eventOption
-    if square.type == "blueball" then
+    if square.type == "event" then
+        self.gameManager:resolveEvent(square.eventId)
+    elseif square.type == "blueball" then
         deckId = "goodEvent"
     elseif square.type == "yellowcard" then
         deckId = "badEvent"

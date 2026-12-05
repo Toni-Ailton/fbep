@@ -34,7 +34,7 @@ return {
         type = "money",
         amount = -250
     },
-    event_302 = {
+    event_999 = {
         type = "special",
         handler = "specialEventHandler"
     }

@@ -77,7 +77,7 @@ return {
         cards = {
             {
                 id = "dfb_cup_01",
-                matchId = "match_001"
+                matchId = "match_101"
             }
         }
     },
@@ -87,8 +87,8 @@ return {
         cards = {
             {
                 id = "euro_cup_01",
-                matchIdChampion = "match_002",
-                matchIdUefa = "match_003"
+                matchIdChampion = "match_201",
+                matchIdUefa = "match_301"
             }
         }
     }

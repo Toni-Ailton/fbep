@@ -110,7 +110,7 @@ return {
         }
     },
     dfbCup = {
-        match_001 = {
+        match_101 = {
             opponentName = "Dummy DFB-Gegner",
             homeaway = "home",
             strength = 1,
@@ -118,12 +118,12 @@ return {
         }
     },
     euroCup = {
-        match_002 = {
+        match_201 = {
             opponentName = "Dummy Euro-Gegner 01",
             strength = 1,
             income = 0
         },
-        match_003 = {
+        match_302 = {
             opponentName = "Dummy Euro-Gegner 02",
             strength = 1,
             income = 0
