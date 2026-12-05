@@ -23,6 +23,7 @@ These are decisions from the available project chats (November 2026). Check the 
 - The board and match records currently contain dummy data; for example, `../src/game/board/boarddata.lua` has only eight squares and match income is zero. Treat these as implementation defaults, not confirmed final game rules.
 - A historical square-type list used `goodevent`, while current board data uses `blueball`. Verify the intended name/meaning before extending this behavior.
 - Card triggers were historically described as `enterSquareType`, while current sample card data uses `homeMatch`. Verify whether this is an intentional design change or placeholder data before changing trigger handling.
+- Event resolution, card dispatch/interrupt handling, and automatic phase progression are intentionally incomplete intermediate steps. Do not treat the gaps or naming differences above as defects to fix unless the user asks to continue that implementation.
 
 ## Working style
 
