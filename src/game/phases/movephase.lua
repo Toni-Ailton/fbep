@@ -5,7 +5,6 @@ local BoardData = require("src.game.board.boarddata")
 local Dice = require("src.game.dice")
 
 local rollForTesting = true
-local drawGoodEventForTesting = true
 
 function MovePhase.new(gameManager)
     local self = setmetatable({}, MovePhase)
@@ -54,6 +53,53 @@ function MovePhase:move()
     return currentClub.squarePosition
 end
 
+function MovePhase:resolveDrawnEventCard(card, club, eventOption)
+    if not card then
+        error("Der gezogene Event-Kartenstapel ist leer.", 2)
+    end
+
+    local option
+    if eventOption then
+        option = card:getEventOption(eventOption)
+    else
+        option = card:getEventOption()
+    end
+
+    local resolution = option and option.resolution
+    if resolution == "immediate" then
+        card:triggerEvent(self.gameManager, eventOption)
+        self.gameManager.deckManager:returnCardToDeck(card.id)
+        return
+    end
+
+    local isBadEventResponse = card.respondsToBadEvent ~= nil
+    if resolution ~= "holdUntilTrigger" and not isBadEventResponse then
+        error(
+            "Unbekannte oder fehlende Auflösungsart für Event-Karte '" .. card.id .. "'.",
+            2
+        )
+    end
+
+    local maxResolutions = (option and option.maxResolutions) or card.maxResolutions
+    if type(maxResolutions) ~= "number"
+        or maxResolutions < 1
+        or maxResolutions % 1 ~= 0 then
+        error(
+            "Trigger-Karte '" .. card.id .. "' benötigt ein positives ganzzahliges maxResolutions.",
+            2
+        )
+    end
+
+    local handCard = {
+        cardId = card.id,
+        remainingResolutions = maxResolutions
+    }
+    if eventOption then
+        handCard.eventOption = eventOption
+    end
+    table.insert(club.cardHand, handCard)
+end
+
 function MovePhase:resolveLanding()
     local gameState = self.gameManager.state
     local currentClubIndex = gameState:getCurrentClub()
@@ -63,28 +109,21 @@ function MovePhase:resolveLanding()
     end
 
     local square = BoardData.squares[currentClub.squarePosition]
-    if drawGoodEventForTesting or square.type == "blueball" then
-        local deckManager = self.gameManager.deckManager
-        local card = deckManager:drawCard("goodEvent")
+    local deckId
+    local eventOption
+    if square.type == "blueball" then
+        deckId = "goodEvent"
+    elseif square.type == "yellowcard" then
+        deckId = "badEvent"
+        eventOption = "yellow"
+    elseif square.type == "redcard" then
+        deckId = "badEvent"
+        eventOption = "red"
+    end
 
-        if card.resolution == "immediate" then
-            card:triggerEvent(self.gameManager)
-            deckManager:returnCardToDeck(card.id)
-        else
-            if type(card.maxResolutions) ~= "number"
-                or card.maxResolutions < 1
-                or card.maxResolutions % 1 ~= 0 then
-                error(
-                    "Trigger-Karte '" .. card.id .. "' benötigt ein positives ganzzahliges maxResolutions.",
-                    2
-                )
-            end
-
-            table.insert(currentClub.cardHand, {
-                cardId = card.id,
-                remainingResolutions = card.maxResolutions
-            })
-        end
+    if deckId then
+        local card = self.gameManager.deckManager:drawCard(deckId)
+        self:resolveDrawnEventCard(card, currentClub, eventOption)
     end
 
     self.landingResolved = true
