@@ -8,13 +8,14 @@ return {
                 options = {
                     yellow = {
                         displayText = "Dummy Yellow Card",
-                        eventId = "event_001",
-                        resolution = "immediate",
+                        eventId = "event_201",
+                        resolution = "holdUntilTrigger",
+                        trigger = "leagueMatch",
                         maxResolutions = 1
                     },
                     red = {
                         displayText = "Dummy Red Card",
-                        eventId = "event_002",
+                        eventId = "event_301",
                         resolution = "immediate",
                         maxResolutions = 1
                     }
@@ -25,13 +26,13 @@ return {
                 options = {
                     yellow = {
                         displayText = "Dummy Yellow Card",
-                        eventId = "event_003",
+                        eventId = "event_202",
                         resolution = "immediate",
                         maxResolutions = 1
                     },
                     red = {
                         displayText = "Dummy Red Card",
-                        eventId = "event_004",
+                        eventId = "event_302",
                         resolution = "holdUntilTrigger",
                         trigger = "homeMatch",
                         maxResolutions = 1

@@ -5,7 +5,7 @@ return {
     },
     event_002 = {
         type = "money",
-        amount = -100
+        amount = 200
     },
     event_003 = {
         type = "money",
@@ -21,8 +21,21 @@ return {
         matchType = "league_home",
         strengthModifier = 1
     },
-    event_special_example = {
+    event_201 = {
+        type = "strength",
+        matchType = "league_any",
+        strengthModifier = -1
+    },
+    event_301 = {
+        type = "money",
+        amount = -500
+    },
+    event_202 = {
+        type = "money",
+        amount = -250
+    },
+    event_302 = {
         type = "special",
-        handler = "exampleSpecial"
+        handler = "specialEventHandler"
     }
 }
