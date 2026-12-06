@@ -123,7 +123,7 @@ return {
             strength = 1,
             income = 0
         },
-        match_302 = {
+        match_301 = {
             opponentName = "Dummy Euro-Gegner 02",
             strength = 1,
             income = 0

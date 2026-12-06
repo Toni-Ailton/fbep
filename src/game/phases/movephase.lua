@@ -111,7 +111,44 @@ function MovePhase:resolveLanding()
     local square = BoardData.squares[currentClub.squarePosition]
     local deckId
     local eventOption
-    if square.type == "event" then
+    if square.type == "match" then
+        self.gameManager:resolveMatch("league", square.matchId)
+    elseif square.type == "dfbcup" and currentClub.dfbCup then
+        local card = self.gameManager.deckManager:drawCard("dfbCup")
+        if not card then
+            error("Der Kartenstapel 'dfbCup' ist leer.", 2)
+        end
+
+        local result = self.gameManager:resolveMatch("dfbCup", card.matchId)
+        if not result.qualified then
+            self.gameManager.deckManager:returnCardToDeck(card.id)
+        end
+    elseif square.type == "eurocup" and currentClub.euroCup then
+        local card = self.gameManager.deckManager:drawCard("euroCup")
+        if not card then
+            error("Der Kartenstapel 'euroCup' ist leer.", 2)
+        end
+
+        local anotherClubHasMorePoints = false
+        for clubIndex, club in ipairs(gameState.clubs) do
+            if clubIndex ~= currentClubIndex and club.points > currentClub.points then
+                anotherClubHasMorePoints = true
+                break
+            end
+        end
+
+        local matchId
+        if anotherClubHasMorePoints then
+            matchId = card.matchIdUefa
+        else
+            matchId = card.matchIdChampion
+        end
+
+        local result = self.gameManager:resolveMatch("euroCup", matchId)
+        if not result.qualified then
+            self.gameManager.deckManager:returnCardToDeck(card.id)
+        end
+    elseif square.type == "event" then
         self.gameManager:resolveEvent(square.eventId)
     elseif square.type == "blueball" then
         deckId = "goodEvent"

@@ -4,8 +4,21 @@ GameManager.__index = GameManager
 local GameState = require("src.game.gamestate")
 local DeckManager = require("src.game.deckmanager")
 local EventData = require("src.game.events.eventdata")
+local MatchData = require("src.game.matches.matchdata")
 local MovePhase = require("src.game.phases.movephase")
 local ActionPhase = require("src.game.phases.actionphase")
+
+local function getClubStrength(club)
+    local strength = 0
+    for playerStrength, count in pairs(club.playersByStrength) do
+        if type(count) ~= "number" or count < 0 or count % 1 ~= 0 then
+            error("Die Spieleranzahl für Stärke " .. playerStrength .. " muss eine nicht-negative Ganzzahl sein.", 3)
+        end
+
+        strength = strength + playerStrength * count
+    end
+    return strength
+end
 
 function GameManager.new(gameSetup)
     gameSetup = gameSetup or {}
@@ -55,6 +68,73 @@ function GameManager:resolveEvent(eventId)
     end
 
     currentClub.money = currentClub.money + event.amount
+end
+
+function GameManager:resolveMatch(matchGroup, matchId)
+    local matches = MatchData[matchGroup]
+    if not matches then
+        error("Unbekannte Match-Gruppe '" .. tostring(matchGroup) .. "'.", 2)
+    end
+
+    local match = matches[matchId]
+
+    local currentClubIndex = self.state:getCurrentClub()
+    local club = self.state.clubs[currentClubIndex]
+    if not club then
+        error("Es ist kein aktueller Club gesetzt.", 2)
+    end
+
+    local clubStrength = getClubStrength(club)
+    local outcome = "draw"
+    if clubStrength > match.strength then
+        outcome = "win"
+    elseif clubStrength < match.strength then
+        outcome = "loss"
+    end
+
+    local pointsDelta = 0
+    local incomeDelta = 0
+    local qualified
+    if matchGroup == "league" then
+        if outcome == "win" then
+            pointsDelta = 2
+            incomeDelta = match.income
+        elseif outcome == "draw" then
+            pointsDelta = 1
+            incomeDelta = match.income / 2
+        end
+    elseif matchGroup == "dfbCup" then
+        qualified = outcome == "win"
+            or (outcome == "draw" and match.homeaway == "home")
+        if qualified then
+            incomeDelta = match.income
+        else
+            club.dfbCup = false
+        end
+    elseif matchGroup == "euroCup" then
+        qualified = outcome ~= "loss"
+        if qualified then
+            incomeDelta = match.income
+        else
+            club.euroCup = false
+        end
+    else
+        error("Nicht unterstützte Match-Gruppe '" .. tostring(matchGroup) .. "'.", 2)
+    end
+
+    club.points = club.points + pointsDelta
+    club.money = club.money + incomeDelta
+
+    return {
+        matchGroup = matchGroup,
+        matchId = matchId,
+        clubStrength = clubStrength,
+        opponentStrength = match.strength,
+        outcome = outcome,
+        pointsDelta = pointsDelta,
+        incomeDelta = incomeDelta,
+        qualified = qualified
+    }
 end
 
 function GameManager:completeCurrentPhase()
