@@ -70,10 +70,19 @@ function GameManager:resolveEvent(eventId)
     currentClub.money = currentClub.money + event.amount
 end
 
-function GameManager:resolveMatch(matchGroup, matchId)
+function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
     local matches = MatchData[matchGroup]
     if not matches then
         error("Unbekannte Match-Gruppe '" .. tostring(matchGroup) .. "'.", 2)
+    end
+
+    if matchGroup == "league" then
+        if leagueVenue == nil then
+            leagueVenue = "home"
+        end
+        if leagueVenue ~= "home" and leagueVenue ~= "away" then
+            error("Unbekannter Liga-Spielort '" .. tostring(leagueVenue) .. "'.", 2)
+        end
     end
 
     local match = matches[matchId]
@@ -98,10 +107,16 @@ function GameManager:resolveMatch(matchGroup, matchId)
     if matchGroup == "league" then
         if outcome == "win" then
             pointsDelta = 2
-            incomeDelta = match.income
         elseif outcome == "draw" then
             pointsDelta = 1
-            incomeDelta = match.income / 2
+        end
+
+        if leagueVenue == "home" then
+            if outcome == "win" then
+                incomeDelta = match.income
+            elseif outcome == "draw" then
+                incomeDelta = match.income / 2
+            end
         end
     elseif matchGroup == "dfbCup" then
         qualified = outcome == "win"

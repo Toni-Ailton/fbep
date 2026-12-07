@@ -17,9 +17,11 @@ function MovePhase:enter()
     print("Entering Move Phase")
     self.hasRolled = false
     self.hasMoved = false
+    self.passedMatchesResolved = false
     self.landingResolved = false
     self.phaseCompleted = false
     self.rollValue = nil
+    self.startPosition = nil
 end
 
 function MovePhase:roll()
@@ -48,9 +50,23 @@ function MovePhase:move()
     end
 
     local squareCount = #BoardData.squares
+    self.startPosition = currentClub.squarePosition
     currentClub.squarePosition = (currentClub.squarePosition - 1 + self.rollValue) % squareCount + 1
     self.hasMoved = true
     return currentClub.squarePosition
+end
+
+function MovePhase:resolvePassedMatches()
+    local squareCount = #BoardData.squares
+    for step = 1, self.rollValue - 1 do
+        local position = (self.startPosition - 1 + step) % squareCount + 1
+        local square = BoardData.squares[position]
+        if square.type == "match" then
+            self.gameManager:resolveMatch("league", square.matchId, "away")
+        end
+    end
+
+    self.passedMatchesResolved = true
 end
 
 function MovePhase:resolveDrawnEventCard(card, club, eventOption)
@@ -112,7 +128,7 @@ function MovePhase:resolveLanding()
     local deckId
     local eventOption
     if square.type == "match" then
-        self.gameManager:resolveMatch("league", square.matchId)
+        self.gameManager:resolveMatch("league", square.matchId, "home")
     elseif square.type == "dfbcup" and currentClub.dfbCup then
         local card = self.gameManager.deckManager:drawCard("dfbCup")
         if not card then
@@ -175,6 +191,9 @@ function MovePhase:update(dt)
     end
 
     if self.hasMoved and not self.landingResolved then
+        if not self.passedMatchesResolved then
+            self:resolvePassedMatches()
+        end
         self:resolveLanding()
     end
 
