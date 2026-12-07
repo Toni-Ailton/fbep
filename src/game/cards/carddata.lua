@@ -10,7 +10,7 @@ return {
                         displayText = "Dummy Yellow Card",
                         eventId = "event_201",
                         resolution = "holdUntilTrigger",
-                        trigger = "leagueMatch",
+                        trigger = "league_any",
                         maxResolutions = 1
                     },
                     red = {
@@ -34,7 +34,7 @@ return {
                         displayText = "Dummy Red Card",
                         eventId = "event_302",
                         resolution = "holdUntilTrigger",
-                        trigger = "homeMatch",
+                        trigger = "league_home",
                         maxResolutions = 1
                     }
                 }
