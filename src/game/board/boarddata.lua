@@ -1,6 +1,6 @@
 return {
     squares = {
-        { type = "start" },
+        { type = "start", eventId = "event_005" },
         { type = "match", matchId = "match_001" },
         { type = "blueball" },
         { type = "yellowcard" },

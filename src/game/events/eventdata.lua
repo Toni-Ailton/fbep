@@ -11,6 +11,10 @@ return {
         type = "money",
         amount = 250
     },
+    event_005 = {
+        type = "money",
+        amount = 150
+    },
     event_money_match_example = {
         type = "money",
         amount = 100,

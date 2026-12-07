@@ -63,6 +63,8 @@ function MovePhase:resolvePassedMatches()
         local square = BoardData.squares[position]
         if square.type == "match" then
             self.gameManager:resolveMatch("league", square.matchId, "away")
+        elseif square.type == "start" then
+            self.gameManager:resolveEvent(square.eventId)
         end
     end
 
@@ -164,7 +166,7 @@ function MovePhase:resolveLanding()
         if not result.qualified then
             self.gameManager.deckManager:returnCardToDeck(card.id)
         end
-    elseif square.type == "event" then
+    elseif square.type == "event" or square.type == "start" then
         self.gameManager:resolveEvent(square.eventId)
     elseif square.type == "blueball" then
         deckId = "goodEvent"
