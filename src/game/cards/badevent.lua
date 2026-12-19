@@ -21,7 +21,7 @@ end
 
 function BadEvent:triggerEvent(gameManager, eventOption)
     local option = self:getEventOption(eventOption)
-    gameManager:resolveEvent(option.eventId)
+    return gameManager:resolveEvent(option.eventId)
 end
 
 return BadEvent

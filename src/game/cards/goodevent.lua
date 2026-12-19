@@ -23,7 +23,7 @@ function GoodEvent:triggerEvent(gameManager)
         error("Karte '" .. self.id .. "' enthält kein Event.", 2)
     end
 
-    gameManager:resolveEvent(event.eventId)
+    return gameManager:resolveEvent(event.eventId)
 end
 
 return GoodEvent
