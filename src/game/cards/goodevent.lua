@@ -17,13 +17,13 @@ function GoodEvent:getEventOption()
     return self.event
 end
 
-function GoodEvent:triggerEvent(gameManager)
+function GoodEvent:triggerEvent(gameManager, deferMatchEffect)
     local event = self:getEventOption()
     if not event then
         error("Karte '" .. self.id .. "' enthält kein Event.", 2)
     end
 
-    return gameManager:resolveEvent(event.eventId)
+    return gameManager:resolveEvent(event.eventId, deferMatchEffect)
 end
 
 return GoodEvent

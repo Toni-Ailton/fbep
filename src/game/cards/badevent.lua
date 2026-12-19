@@ -19,9 +19,9 @@ function BadEvent:getEventOption(eventOption)
     return option
 end
 
-function BadEvent:triggerEvent(gameManager, eventOption)
+function BadEvent:triggerEvent(gameManager, eventOption, deferMatchEffect)
     local option = self:getEventOption(eventOption)
-    return gameManager:resolveEvent(option.eventId)
+    return gameManager:resolveEvent(option.eventId, deferMatchEffect)
 end
 
 return BadEvent
