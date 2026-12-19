@@ -20,6 +20,14 @@ local function getClubStrength(club)
     return strength
 end
 
+local function matchesTrigger(trigger, matchGroup, leagueVenue)
+    if matchGroup == "league" then
+        return trigger == "league_any" or trigger == "league_" .. leagueVenue
+    end
+
+    return trigger == matchGroup
+end
+
 function GameManager.new(gameSetup)
     gameSetup = gameSetup or {}
 
@@ -54,20 +62,59 @@ function GameManager:resolveEvent(eventId)
         error("Unbekannte Event-ID '" .. tostring(eventId) .. "'.", 2)
     end
 
-    if event.type ~= "money" then
-        error("Nicht unterstützter Eventtyp '" .. tostring(event.type) .. "'.", 2)
-    end
-
     local currentClubIndex = self.state:getCurrentClub()
     local currentClub = self.state.clubs[currentClubIndex]
     if not currentClub then
         error("Es ist kein aktueller Club gesetzt.", 2)
     end
-    if type(event.amount) ~= "number" then
-        error("Geld-Event '" .. tostring(eventId) .. "' benötigt einen numerischen amount-Wert.", 2)
+
+    if event.type == "money" then
+        if type(event.amount) ~= "number" then
+            error("Geld-Event '" .. tostring(eventId) .. "' benötigt einen numerischen amount-Wert.", 2)
+        end
+
+        currentClub.money = currentClub.money + event.amount
+        return
+    elseif event.type == "strength" then
+        return event.strengthModifier
     end
 
-    currentClub.money = currentClub.money + event.amount
+    error("Nicht unterstützter Eventtyp '" .. tostring(event.type) .. "'.", 2)
+end
+
+function GameManager:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
+    local strengthModifier = 0
+    local remainingHand = {}
+
+    for _, handCard in ipairs(club.cardHand) do
+        local card = self.deckManager.cardsById[handCard.cardId]
+        if card.respondsToBadEvent then
+            table.insert(remainingHand, handCard)
+        else
+            local option = card:getEventOption(handCard.eventOption)
+            local event = EventData[option.eventId]
+            if option.resolution == "holdUntilTrigger"
+                and matchesTrigger(option.trigger, matchGroup, leagueVenue)
+                and (not event.matchType or matchesTrigger(event.matchType, matchGroup, leagueVenue)) then
+                local appliedModifier = card:triggerEvent(self, handCard.eventOption)
+                if appliedModifier ~= nil then
+                    strengthModifier = strengthModifier + appliedModifier
+                end
+
+                handCard.remainingResolutions = handCard.remainingResolutions - 1
+                if handCard.remainingResolutions == 0 then
+                    self.deckManager:returnCardToDeck(card.id)
+                else
+                    table.insert(remainingHand, handCard)
+                end
+            else
+                table.insert(remainingHand, handCard)
+            end
+        end
+    end
+
+    club.cardHand = remainingHand
+    return strengthModifier
 end
 
 function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
@@ -94,10 +141,12 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
     end
 
     local clubStrength = getClubStrength(club)
+    local strengthModifier = self:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
+    local effectiveClubStrength = clubStrength + strengthModifier
     local outcome = "draw"
-    if clubStrength > match.strength then
+    if effectiveClubStrength > match.strength then
         outcome = "win"
-    elseif clubStrength < match.strength then
+    elseif effectiveClubStrength < match.strength then
         outcome = "loss"
     end
 
@@ -144,6 +193,8 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
         matchGroup = matchGroup,
         matchId = matchId,
         clubStrength = clubStrength,
+        strengthModifier = strengthModifier,
+        effectiveClubStrength = effectiveClubStrength,
         opponentStrength = match.strength,
         outcome = outcome,
         pointsDelta = pointsDelta,
