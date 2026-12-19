@@ -6,6 +6,7 @@ local DeckManager = require("src.game.deckmanager")
 local EventData = require("src.game.events.eventdata")
 local SpecialEventHandlers = require("src.game.events.specialeventhandlers")
 local MatchData = require("src.game.matches.matchdata")
+local PlayerData = require("src.game.playerdata")
 local MovePhase = require("src.game.phases.movephase")
 local ActionPhase = require("src.game.phases.actionphase")
 
@@ -57,6 +58,25 @@ function GameManager:update(dt)
     end
 end
 
+function GameManager:buyPlayer(strength, priceMultiplier)
+    local currentClubIndex = self.state:getCurrentClub()
+    local currentClub = self.state.clubs[currentClubIndex]
+    if not currentClub then
+        error("Es ist kein aktueller Club gesetzt.", 2)
+    end
+
+    local playerData = PlayerData[strength]
+    local price = playerData.buyValue * (priceMultiplier or 1)
+    if currentClub.money < price then
+        return false
+    end
+
+    currentClub.money = currentClub.money - price
+    currentClub.playersByStrength[strength] =
+        (currentClub.playersByStrength[strength] or 0) + 1
+    return true
+end
+
 function GameManager:resolveEvent(eventId, deferMatchEffect)
     local event = EventData[eventId]
     if not event then
@@ -98,6 +118,8 @@ function GameManager:resolveEvent(eventId, deferMatchEffect)
         return
     elseif event.type == "strength" then
         return event.strengthModifier
+    elseif event.type == "buyPlayerOption" then
+        return self:buyPlayer(event.strength, event.priceMultiplier)
     elseif event.type == "special" then
         local handler = SpecialEventHandlers[event.handler]
         if not handler then

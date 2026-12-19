@@ -71,7 +71,7 @@ function MovePhase:resolvePassedMatches()
     self.passedMatchesResolved = true
 end
 
-function MovePhase:resolveDrawnEventCard(card, club, eventOption)
+function MovePhase:resolveDrawnEventCard(card, club, eventOption, acceptOptional)
     if not card then
         error("Der gezogene Event-Kartenstapel ist leer.", 2)
     end
@@ -85,6 +85,11 @@ function MovePhase:resolveDrawnEventCard(card, club, eventOption)
 
     local resolution = option and option.resolution
     if resolution == "immediate" then
+        if card.optional and not acceptOptional then
+            self.gameManager.deckManager:returnCardToDeck(card.id)
+            return
+        end
+
         card:triggerEvent(self.gameManager, eventOption)
         self.gameManager.deckManager:returnCardToDeck(card.id)
         return

@@ -308,8 +308,9 @@ return {
         strengthModifier = 5
     },
     event_316 = {
-        type = "special",
-        handler = "specialEventHandler"
+        type = "buyPlayerOption",
+        strength = 5,
+        priceMultiplier = 0.5
     },
 
     event_999 = {
