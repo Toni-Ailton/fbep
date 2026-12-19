@@ -4,6 +4,7 @@ GameManager.__index = GameManager
 local GameState = require("src.game.gamestate")
 local DeckManager = require("src.game.deckmanager")
 local EventData = require("src.game.events.eventdata")
+local SpecialEventHandlers = require("src.game.events.specialeventhandlers")
 local MatchData = require("src.game.matches.matchdata")
 local MovePhase = require("src.game.phases.movephase")
 local ActionPhase = require("src.game.phases.actionphase")
@@ -56,7 +57,7 @@ function GameManager:update(dt)
     end
 end
 
-function GameManager:resolveEvent(eventId)
+function GameManager:resolveEvent(eventId, deferMatchEffect)
     local event = EventData[eventId]
     if not event then
         error("Unbekannte Event-ID '" .. tostring(eventId) .. "'.", 2)
@@ -73,10 +74,39 @@ function GameManager:resolveEvent(eventId)
             error("Geld-Event '" .. tostring(eventId) .. "' benötigt einen numerischen amount-Wert.", 2)
         end
 
+        if deferMatchEffect then
+            return {
+                type = "money",
+                amount = event.amount,
+                applyWhen = event.applyWhen
+            }
+        end
+
         currentClub.money = currentClub.money + event.amount
+        return
+    elseif event.type == "playerWages" then
+        local playerCount = 0
+        for _, count in pairs(currentClub.playersByStrength) do
+            playerCount = playerCount + count
+        end
+
+        currentClub.money = currentClub.money + event.amount * playerCount
+        return
+    elseif event.type == "removePlayer" then
+        currentClub.playersByStrength[event.strength] =
+            currentClub.playersByStrength[event.strength] - 1
         return
     elseif event.type == "strength" then
         return event.strengthModifier
+    elseif event.type == "special" then
+        local handler = SpecialEventHandlers[event.handler]
+        if not handler then
+            error("Unbekannter Special-Event-Handler '" .. tostring(event.handler) .. "'.", 2)
+        end
+
+        return handler(self, currentClub, event)
+    elseif event.type == "empty" then
+        return
     end
 
     error("Nicht unterstützter Eventtyp '" .. tostring(event.type) .. "'.", 2)
@@ -84,6 +114,7 @@ end
 
 function GameManager:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
     local strengthModifier = 0
+    local matchEffects = {}
     local remainingHand = {}
 
     for _, handCard in ipairs(club.cardHand) do
@@ -96,9 +127,11 @@ function GameManager:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
             if option.resolution == "holdUntilTrigger"
                 and matchesTrigger(option.trigger, matchGroup, leagueVenue)
                 and (not event.matchType or matchesTrigger(event.matchType, matchGroup, leagueVenue)) then
-                local appliedModifier = card:triggerEvent(self, handCard.eventOption)
-                if appliedModifier ~= nil then
-                    strengthModifier = strengthModifier + appliedModifier
+                local appliedEffect = card:triggerEvent(self, handCard.eventOption, true)
+                if type(appliedEffect) == "number" then
+                    strengthModifier = strengthModifier + appliedEffect
+                elseif type(appliedEffect) == "table" then
+                    table.insert(matchEffects, appliedEffect)
                 end
 
                 handCard.remainingResolutions = handCard.remainingResolutions - 1
@@ -114,7 +147,7 @@ function GameManager:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
     end
 
     club.cardHand = remainingHand
-    return strengthModifier
+    return strengthModifier, matchEffects
 end
 
 function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
@@ -141,7 +174,8 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
     end
 
     local clubStrength = getClubStrength(club)
-    local strengthModifier = self:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
+    local strengthModifier, matchEffects =
+        self:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
     local effectiveClubStrength = clubStrength + strengthModifier
     local outcome = "draw"
     if effectiveClubStrength > match.strength then
@@ -186,8 +220,18 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
         error("Nicht unterstützte Match-Gruppe '" .. tostring(matchGroup) .. "'.", 2)
     end
 
+    local matchMoneyModifier = 0
+    for _, effect in ipairs(matchEffects) do
+        if effect.type == "money" and (
+            effect.applyWhen == nil
+            or (effect.applyWhen == "incomeEarned" and incomeDelta > 0)
+        ) then
+            matchMoneyModifier = matchMoneyModifier + effect.amount
+        end
+    end
+
     club.points = club.points + pointsDelta
-    club.money = club.money + incomeDelta
+    club.money = club.money + incomeDelta + matchMoneyModifier
 
     return {
         matchGroup = matchGroup,
@@ -199,6 +243,7 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
         outcome = outcome,
         pointsDelta = pointsDelta,
         incomeDelta = incomeDelta,
+        matchMoneyModifier = matchMoneyModifier,
         qualified = qualified
     }
 end
