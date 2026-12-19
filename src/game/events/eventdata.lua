@@ -59,7 +59,9 @@ return {
     },
     event_012 = {
         displayText = "Ein Spitzenspieler fällt für drei Punktspiele aus. Geben Sie solange eine Spielerkarte mit fünf Punkten zurück.",
-        type = "empty" -- ToDo
+        type = "temporaryRemovePlayer",
+        strength = 5,
+        matches = 3
     },
 
     -- yellowcard events
@@ -279,8 +281,8 @@ return {
         strengthModifier = 1
     },
     event_310 = {
-        type = "special",
-        handler = "specialEventHandler"
+        type = "addFreePlayer",
+        strength = 1
     },
     event_311 = {
         type = "strength",
@@ -293,8 +295,7 @@ return {
         strengthModifier = 1
     },
     event_313 = {
-        type = "special",
-        handler = "addIncomeIfEuroCup",
+        type = "addIncomeIfEuroCup",
         amount = 500000
     },
     event_314 = {

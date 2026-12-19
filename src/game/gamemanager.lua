@@ -4,7 +4,6 @@ GameManager.__index = GameManager
 local GameState = require("src.game.gamestate")
 local DeckManager = require("src.game.deckmanager")
 local EventData = require("src.game.events.eventdata")
-local SpecialEventHandlers = require("src.game.events.specialeventhandlers")
 local MatchData = require("src.game.matches.matchdata")
 local PlayerData = require("src.game.playerdata")
 local MovePhase = require("src.game.phases.movephase")
@@ -116,17 +115,25 @@ function GameManager:resolveEvent(eventId, deferMatchEffect)
         currentClub.playersByStrength[event.strength] =
             currentClub.playersByStrength[event.strength] - 1
         return
+    elseif event.type == "temporaryRemovePlayer" then
+        table.insert(currentClub.temporaryPlayerLosses, {
+            strength = event.strength,
+            remainingMatches = event.matches
+        })
+        return
     elseif event.type == "strength" then
         return event.strengthModifier
     elseif event.type == "buyPlayerOption" then
         return self:buyPlayer(event.strength, event.priceMultiplier)
-    elseif event.type == "special" then
-        local handler = SpecialEventHandlers[event.handler]
-        if not handler then
-            error("Unbekannter Special-Event-Handler '" .. tostring(event.handler) .. "'.", 2)
+    elseif event.type == "addFreePlayer" then
+        currentClub.playersByStrength[event.strength] =
+            (currentClub.playersByStrength[event.strength] or 0) + 1
+        return
+    elseif event.type == "addIncomeIfEuroCup" then
+        if currentClub.euroCup then
+            currentClub.money = currentClub.money + event.amount
         end
-
-        return handler(self, currentClub, event)
+        return
     elseif event.type == "empty" then
         return
     end
@@ -172,6 +179,25 @@ function GameManager:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
     return strengthModifier, matchEffects
 end
 
+function GameManager:resolveTemporaryPlayerLosses(club, matchGroup)
+    if matchGroup ~= "league" then
+        return 0
+    end
+
+    local strengthLoss = 0
+    local remainingLosses = {}
+    for _, loss in ipairs(club.temporaryPlayerLosses) do
+        strengthLoss = strengthLoss + loss.strength
+        loss.remainingMatches = loss.remainingMatches - 1
+        if loss.remainingMatches > 0 then
+            table.insert(remainingLosses, loss)
+        end
+    end
+
+    club.temporaryPlayerLosses = remainingLosses
+    return strengthLoss
+end
+
 function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
     local matches = MatchData[matchGroup]
     if not matches then
@@ -198,7 +224,9 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
     local clubStrength = getClubStrength(club)
     local strengthModifier, matchEffects =
         self:resolveTriggeredHandCards(club, matchGroup, leagueVenue)
-    local effectiveClubStrength = clubStrength + strengthModifier
+    local temporaryPlayerLoss = self:resolveTemporaryPlayerLosses(club, matchGroup)
+    local effectiveClubStrength =
+        clubStrength + strengthModifier - temporaryPlayerLoss
     local outcome = "draw"
     if effectiveClubStrength > match.strength then
         outcome = "win"
@@ -260,6 +288,7 @@ function GameManager:resolveMatch(matchGroup, matchId, leagueVenue)
         matchId = matchId,
         clubStrength = clubStrength,
         strengthModifier = strengthModifier,
+        temporaryPlayerLoss = temporaryPlayerLoss,
         effectiveClubStrength = effectiveClubStrength,
         opponentStrength = match.strength,
         outcome = outcome,

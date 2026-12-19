@@ -24,7 +24,8 @@ function GameState.new(clubs)
                 [4] = 2,
                 [5] = 1
             },
-            cardHand = {}
+            cardHand = {},
+            temporaryPlayerLosses = {}
         }
     end
 
