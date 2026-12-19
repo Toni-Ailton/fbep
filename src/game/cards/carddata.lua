@@ -59,7 +59,7 @@ return {
                 optional = true,
                 respondsToBadEvent = "yellow",
                 maxResolutions = 1
-            };
+            },
             {
                 id = "good_event_03",
                 optional = false,
@@ -68,7 +68,19 @@ return {
                     eventId = "event_003",
                     resolution = "immediate",
                 }
+            },
+            {
+                id = "good_event_04",
+                optional = false,
+                event = {
+                    displayText = "Dummy Good Event 4",
+                    eventId = "event_006",
+                    resolution = "holdUntilTrigger",
+                    trigger = "euroCup",
+                    maxResolutions = 1
+                }
             }
+
         }
     },
 
