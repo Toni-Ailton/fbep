@@ -1,9 +1,65 @@
 return {
 
-    event_money_match_example = {
+    event_000 = {
         type = "money",
-        amount = 100,
-        matchType = "league_any"
+        amount = 150000
+    },
+    event_001 = {
+        displayText = "Trainingslager zur Saisonvorbereitung. Zahlen Sie 100.000 DM an die Bank.",
+        type = "money",
+        amount = -100000
+    },
+    event_002 = {
+        displayText = "Vorbereitungsspiel gegen einen Amateurligisten. Einnahme: 40.000 DM",
+        type = "money",
+        amount = 40000
+    },
+    event_003 = {
+        displayText = "Ablösespiel für einen Amateur. Keine Einnahme.",
+        type = "empty"
+    },
+    event_004 = {
+        displayText = "Privatspiel bei einem Zweitligisten. Einnahme: 60.000 DM",
+        type = "money",
+        amount = 60000
+    },
+    event_005 = {
+        displayText = "Freundschaftsspiel gegen FC Liverpool. Einnahme: 100.000 DM",
+        type = "money",
+        amount = 100000
+    },
+    event_006 = {
+        displayText = "Zahlen Sie Spielergehälter: 10.000 DM je Spieler an die Bank",
+        type = "playerWages",
+        amount = 10000
+    },
+    event_007 = {
+        displayText = "Privatturnier in Las Palmas. Einnahme: 200.000 DM",
+        type = "money",
+        amount = 200000
+    },
+    event_008 = {
+        displayText = "Zahlen Sie Siegprämie: 10.000 DM je Spieler",
+        type = "playerWages",
+        amount = 10000
+    },
+    event_009 = {
+        displayText = "Spielausfall wegen Unbespielbarkeit des Platzes.",
+        type = "empty"
+    },
+    event_010 = {
+        displayText = "Zahlen Sie Spielergehälter: 50.000 DM je Spieler",
+        type = "playerWages",
+        amount = 50000
+    },
+    event_011 = {
+        displayText = "Abschiedsspiel für einen Spitzenspieler. Geben Sie eine Spielerkarte mit vier Punkten zurück.",
+        type = "removePlayer",
+        strength = 4
+    },
+    event_012 = {
+        displayText = "Ein Spitzenspieler fällt für drei Punktspiele aus. Geben Sie solange eine Spielerkarte mit fünf Punkten zurück.",
+        type = "empty" -- ToDo
     },
 
     -- yellowcard events

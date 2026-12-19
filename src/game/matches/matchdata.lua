@@ -1,112 +1,112 @@
 return {
     league = {
         match_001 = {
-            opponentName = "Dummy Gegner 01",
-            stadiumName = "Dummy Stadion 01",
-            strength = 1,
-            income = 0
+            opponentName = "Hannover 96",
+            stadiumName = "Niedersachsenstadion",
+            strength = 31,
+            income = 300000
         },
         match_002 = {
-            opponentName = "Dummy Gegner 02",
-            stadiumName = "Dummy Stadion 02",
-            strength = 2,
-            income = 0
+            opponentName = "1.FC Köln",
+            stadiumName = "Müngersdorfer Stadion",
+            strength = 34,
+            income = 400000
         },
         match_003 = {
-            opponentName = "Dummy Gegner 03",
-            stadiumName = "Dummy Stadion 03",
-            strength = 3,
-            income = 0
+            opponentName = "Borussia Dortmund",
+            stadiumName = "Westfalenstadion",
+            strength = 37,
+            income = 450000
         },
         match_004 = {
-            opponentName = "Dummy Gegner 04",
-            stadiumName = "Dummy Stadion 04",
-            strength = 4,
-            income = 0
+            opponentName = "Bayer Uerdingen",
+            stadiumName = "Grotenburg Kampfbahn",
+            strength = 36,
+            income = 200000
         },
         match_005 = {
-            opponentName = "Dummy Gegner 05",
-            stadiumName = "Dummy Stadion 05",
-            strength = 5,
-            income = 0
+            opponentName = "1.FC Kaiserslautern",
+            stadiumName = "Fritz-Walter-Stadion",
+            strength = 40,
+            income = 300000
         },
         match_006 = {
-            opponentName = "Dummy Gegner 06",
-            stadiumName = "Dummy Stadion 06",
-            strength = 1,
-            income = 0
+            opponentName = "FC Homburg",
+            stadiumName = "Waldstadion",
+            strength = 28,
+            income = 200000
         },
         match_007 = {
-            opponentName = "Dummy Gegner 07",
-            stadiumName = "Dummy Stadion 07",
-            strength = 2,
-            income = 0
+            opponentName = "VfB Stuttgart",
+            stadiumName = "Neckarstadion",
+            strength = 41,
+            income = 450000
         },
         match_008 = {
-            opponentName = "Dummy Gegner 08",
-            stadiumName = "Dummy Stadion 08",
-            strength = 3,
-            income = 0
+            opponentName = "FC Schalke 04",
+            stadiumName = "Parkstadion",
+            strength = 34,
+            income = 300000
         },
         match_009 = {
-            opponentName = "Dummy Gegner 09",
-            stadiumName = "Dummy Stadion 09",
-            strength = 4,
-            income = 0
+            opponentName = "Karlsruher SC",
+            stadiumName = "Wildparkstadion",
+            strength = 31,
+            income = 200000
         },
         match_010 = {
-            opponentName = "Dummy Gegner 10",
-            stadiumName = "Dummy Stadion 10",
-            strength = 5,
-            income = 0
+            opponentName = "Borussia Mönchengladbach",
+            stadiumName = "Bökelberg",
+            strength = 40,
+            income = 450000
         },
         match_011 = {
-            opponentName = "Dummy Gegner 11",
-            stadiumName = "Dummy Stadion 11",
-            strength = 1,
-            income = 0
+            opponentName = "1.FC Nürnberg",
+            stadiumName = "Frankenstadion",
+            strength = 38,
+            income = 450000
         },
         match_012 = {
-            opponentName = "Dummy Gegner 12",
-            stadiumName = "Dummy Stadion 12",
-            strength = 2,
-            income = 0
+            opponentName = "Eintracht Frankfurt",
+            stadiumName = "Waldstadion",
+            strength = 36,
+            income = 200000
         },
         match_013 = {
-            opponentName = "Dummy Gegner 13",
-            stadiumName = "Dummy Stadion 13",
-            strength = 3,
-            income = 0
+            opponentName = "Waldhof Mannheim",
+            stadiumName = "Südweststadion",
+            strength = 36,
+            income = 200000
         },
         match_014 = {
-            opponentName = "Dummy Gegner 14",
-            stadiumName = "Dummy Stadion 14",
-            strength = 4,
-            income = 0
+            opponentName = "Bayer 04 Leverkusen",
+            stadiumName = "Urlich-Haberland-Stadion",
+            strength = 41,
+            income = 300000
         },
         match_015 = {
-            opponentName = "Dummy Gegner 15",
-            stadiumName = "Dummy Stadion 15",
-            strength = 5,
-            income = 0
+            opponentName = "Hamburger SV",
+            stadiumName = "Volksparkstadion",
+            strength = 45,
+            income = 500000
         },
         match_016 = {
-            opponentName = "Dummy Gegner 16",
-            stadiumName = "Dummy Stadion 16",
-            strength = 1,
-            income = 0
+            opponentName = "VfL Bochum",
+            stadiumName = "Ruhrstadion",
+            strength = 34,
+            income = 200000
         },
         match_017 = {
-            opponentName = "Dummy Gegner 17",
-            stadiumName = "Dummy Stadion 17",
-            strength = 2,
-            income = 0
+            opponentName = "SV Werder Bremen",
+            stadiumName = "Weserstadion",
+            strength = 43,
+            income = 500000
         },
         match_018 = {
-            opponentName = "Dummy Gegner 18",
-            stadiumName = "Dummy Stadion 18",
-            strength = 3,
-            income = 0
+            opponentName = "FC Bayern München",
+            stadiumName = "Olympiastadion",
+            strength = 46,
+            income = 600000
         }
     },
     dfbCup = {
