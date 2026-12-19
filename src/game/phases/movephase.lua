@@ -63,7 +63,7 @@ function MovePhase:resolvePassedMatches()
         local square = BoardData.squares[position]
         if square.type == "match" then
             self.gameManager:resolveMatch("league", square.matchId, "away")
-        elseif square.type == "start" then
+        elseif square.type == "start" then -- eigentlich nicht sauber, da kein Match-Feld
             self.gameManager:resolveEvent(square.eventId)
         end
     end
