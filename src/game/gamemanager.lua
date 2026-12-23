@@ -76,6 +76,24 @@ function GameManager:buyPlayer(strength, priceMultiplier)
     return true
 end
 
+function GameManager:sellPlayer(strength)
+    local currentClubIndex = self.state:getCurrentClub()
+    local currentClub = self.state.clubs[currentClubIndex]
+    if not currentClub then
+        error("Es ist kein aktueller Club gesetzt.", 2)
+    end
+
+    local playerData = PlayerData[strength]
+    local playerCount = currentClub.playersByStrength[strength]
+    if not playerCount or playerCount < 1 then
+        return false
+    end
+
+    currentClub.playersByStrength[strength] = playerCount - 1
+    currentClub.money = currentClub.money + playerData.sellValue
+    return true
+end
+
 function GameManager:resolveEvent(eventId, deferMatchEffect)
     local event = EventData[eventId]
     if not event then

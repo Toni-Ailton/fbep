@@ -14,6 +14,14 @@ function ActionPhase:enter()
     self.hasContinued = false
 end
 
+function ActionPhase:buyPlayer(strength, priceMultiplier)
+    return self.gameManager:buyPlayer(strength, priceMultiplier)
+end
+
+function ActionPhase:sellPlayer(strength)
+    return self.gameManager:sellPlayer(strength)
+end
+
 function ActionPhase:continueTurn()
     if self.hasContinued then
         error("Der Zug wurde in dieser Action-Phase bereits beendet.", 2)
