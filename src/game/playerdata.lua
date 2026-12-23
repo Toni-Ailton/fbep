@@ -1,7 +1,7 @@
 return {
-    [1] = { buyValue = 100, sellValue = 50 },
-    [2] = { buyValue = 200, sellValue = 100 },
-    [3] = { buyValue = 300, sellValue = 150 },
-    [4] = { buyValue = 400, sellValue = 200 },
-    [5] = { buyValue = 500, sellValue = 250 }
+    [1] = { buyValue = 300000, sellValue = 200000 },
+    [2] = { buyValue = 600000, sellValue = 500000 },
+    [3] = { buyValue = 850000, sellValue = 700000 },
+    [4] = { buyValue = 1100000, sellValue = 900000 },
+    [5] = { buyValue = 1400000, sellValue = 1100000 }
 }
