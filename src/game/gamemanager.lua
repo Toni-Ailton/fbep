@@ -85,7 +85,12 @@ function GameManager:sellPlayer(strength)
 
     local playerData = PlayerData[strength]
     local playerCount = currentClub.playersByStrength[strength]
-    if not playerCount or playerCount < 1 then
+    local totalPlayerCount = 0
+    for _, count in pairs(currentClub.playersByStrength) do
+        totalPlayerCount = totalPlayerCount + count
+    end
+
+    if not playerCount or playerCount < 1 or totalPlayerCount <= 11 then
         return false
     end
 
