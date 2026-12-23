@@ -33,7 +33,8 @@ return {
                     red = {
                         displayText = "Ihre Mannschaft erwischt einen rabenschwarzen Tag. Verringern Sie Ihre Mannschaftsstärke im nächsten Spiel um 5 Punkte.",
                         eventId = "event_202",
-                        resolution = "",
+                        resolution = "holdUntilTrigger",
+                        trigger = "league_any"
                         maxResolutions = 1
                     }
                 }
@@ -334,7 +335,7 @@ return {
                     displayText = "Ein frühes Führungstor beflügelt Ihre gesamte Mannschaft. Ihre Mannschaftsstärke erhöht sich im nächsten Europapokalspiel um sechs Punkte.",
                     eventId = "event_301",
                     resolution = "holdUntilTrigger",
-                    trigger = "europa_cup",
+                    trigger = "euroCup",
                     maxResolutions = 1
                 }
             },

@@ -260,7 +260,7 @@ return {
     },
     event_305 = {
         type = "money",
-        amout = 600000
+        amount = 600000
     },
     event_306 = {
         type = "money",
