@@ -1,4 +1,30 @@
--- src/game/cards/carddata.lua
+local function createDfbCupCards()
+    local cards = {}
+
+    for index = 1, 18 do
+        cards[index] = {
+            id = string.format("dfb_cup_%02d", index),
+            matchId = string.format("match_%03d", 100 + index)
+        }
+    end
+
+    return cards
+end
+
+local function createEuroCupCards()
+    local cards = {}
+
+    for index = 1, 18 do
+        cards[index] = {
+            id = string.format("euro_cup_%02d", index),
+            matchIdChampion = string.format("match_%03d", 200 + index),
+            matchIdUefa = string.format("match_%03d", 300 + index)
+        }
+    end
+
+    return cards
+end
+
 return {
     badEvent = {
         backsideImage = "badEvent",
@@ -34,7 +60,7 @@ return {
                         displayText = "Ihre Mannschaft erwischt einen rabenschwarzen Tag. Verringern Sie Ihre Mannschaftsstärke im nächsten Spiel um 5 Punkte.",
                         eventId = "event_202",
                         resolution = "holdUntilTrigger",
-                        trigger = "league_any"
+                        trigger = "league_any",
                         maxResolutions = 1
                     }
                 }
@@ -509,22 +535,11 @@ return {
 
     dfbCup = {
         backsideImage = "dfbCup",
-        cards = {
-            {
-                id = "dfb_cup_01",
-                matchId = "match_101"
-            }
-        }
+        cards = createDfbCupCards()
     },
 
     euroCup = {
         backsideImage = "euroCup",
-        cards = {
-            {
-                id = "euro_cup_01",
-                matchIdChampion = "match_201",
-                matchIdUefa = "match_301"
-            }
-        }
+        cards = createEuroCupCards()
     }
 }
