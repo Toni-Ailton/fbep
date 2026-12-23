@@ -113,7 +113,10 @@ function GameManager:resolveEvent(eventId, deferMatchEffect)
         return
     elseif event.type == "removePlayer" then
         currentClub.playersByStrength[event.strength] =
-            currentClub.playersByStrength[event.strength] - 1
+            math.max(
+                0,
+                (currentClub.playersByStrength[event.strength] or 0) - 1
+            )
         return
     elseif event.type == "temporaryRemovePlayer" then
         table.insert(currentClub.temporaryPlayerLosses, {
