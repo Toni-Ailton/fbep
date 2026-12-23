@@ -84,6 +84,11 @@ function MovePhase:resolveDrawnEventCard(card, club, eventOption, acceptOptional
     end
 
     local resolution = option and option.resolution
+    if eventOption and self:resolveBadEventResponse(club, eventOption) then
+        self.gameManager.deckManager:returnCardToDeck(card.id)
+        return
+    end
+
     if resolution == "immediate" then
         if card.optional and not acceptOptional then
             self.gameManager.deckManager:returnCardToDeck(card.id)
@@ -121,6 +126,31 @@ function MovePhase:resolveDrawnEventCard(card, club, eventOption, acceptOptional
         handCard.eventOption = eventOption
     end
     table.insert(club.cardHand, handCard)
+end
+
+function MovePhase:resolveBadEventResponse(club, eventOption)
+    local remainingHand = {}
+    local responseResolved = false
+
+    for _, handCard in ipairs(club.cardHand) do
+        local card = self.gameManager.deckManager.cardsById[handCard.cardId]
+        if not responseResolved
+            and card.respondsToBadEvent == eventOption then
+            handCard.remainingResolutions = handCard.remainingResolutions - 1
+            responseResolved = true
+
+            if handCard.remainingResolutions > 0 then
+                table.insert(remainingHand, handCard)
+            else
+                self.gameManager.deckManager:returnCardToDeck(card.id)
+            end
+        else
+            table.insert(remainingHand, handCard)
+        end
+    end
+
+    club.cardHand = remainingHand
+    return responseResolved
 end
 
 function MovePhase:resolveLanding()
