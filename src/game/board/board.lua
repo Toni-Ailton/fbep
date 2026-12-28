@@ -27,7 +27,12 @@ function Board:update(dt)
 end
 
 function Board:draw()
+    love.graphics.push("all")
+        love.graphics.setColor(1, 1, 1, 1)
 
+        local board_y = (Layout.base_height - Assets.boardImage:getHeight()) / 2
+        love.graphics.draw(Assets.boardImage, 0, board_y)
+    love.graphics.pop()
 end
 
 

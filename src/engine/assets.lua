@@ -2,6 +2,8 @@
 local Assets = {}
 
 function Assets:load()
+    self.boardImage = love.graphics.newImage("assets/sprites/board/board.png")
+
     self.cards = {
         backsideImages = {
         goodEvent = love.graphics.newImage("assets/sprites/cards/event_good.png"),

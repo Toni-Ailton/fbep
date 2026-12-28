@@ -1,4 +1,5 @@
 local GameManager = require("src.game.gamemanager")
+local Board = require("src.game.board.board")
 
 local GameScene = {}
 
@@ -13,7 +14,7 @@ function GameScene:update(dt)
 end
 
 function GameScene:draw()
-    love.graphics.print("Game Scene", 100, 100)
+    Board:draw()
 end
 
 return GameScene
