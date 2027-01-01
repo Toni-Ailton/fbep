@@ -86,7 +86,7 @@ end
 
 function SceneManager:drawVersion()
     love.graphics.push("all")
-        local version = "Version 0.01"
+        local version = "Version 0.10"
         -- Wir nutzen einen deiner geladenen Fonts
         --love.graphics.setFont(Assets.fonts.small or love.graphics.newFont(14))
         
